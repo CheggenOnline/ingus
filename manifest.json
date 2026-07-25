@@ -1,0 +1,15 @@
+{
+  "name": "Ingeborgs plan",
+  "short_name": "Ingeborg",
+  "description": "Jentemila 10 km, trening, vaner og vektlogg.",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2d6a4f",
+  "theme_color": "#2d6a4f",
+  "start_url": "./",
+  "scope": "./",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

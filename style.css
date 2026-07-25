@@ -1,0 +1,65 @@
+:root{
+  --grønn:#2d6a4f; --grønn-lys:#d8f3dc; --grønn-mid:#74c69d;
+  --bg:#fbf9f4; --kort:#ffffff; --tekst:#2b2b2b; --grå:#8a8a8a;
+  --rosa:#ffb4a2; --gul:#ffd166; --rød:#e76f51; --linje:#e8e4da;
+  --radius:14px; --skygge:0 1px 4px rgba(0,0,0,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tekst);padding-bottom:84px;-webkit-font-smoothing:antialiased}
+header{background:var(--grønn);color:#fff;padding:18px 20px 14px}
+header h1{font-size:1.15rem;font-weight:700}
+header .sub{font-size:.8rem;opacity:.85;margin-top:2px}
+.countdown{background:rgba(255,255,255,.15);border-radius:10px;padding:8px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:.85rem}
+.countdown b{font-size:1.05rem}
+main{max-width:640px;margin:0 auto;padding:16px}
+.kort{background:var(--kort);border:1px solid var(--linje);border-radius:var(--radius);box-shadow:var(--skygge);padding:16px;margin-bottom:14px}
+.kort h2{font-size:.95rem;margin-bottom:10px;color:var(--grønn)}
+.kort h3{font-size:.85rem;margin:12px 0 6px}
+.muted{color:var(--grå);font-size:.8rem}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--linje);display:flex;justify-content:space-around;padding:6px 0 max(10px, env(safe-area-inset-bottom));z-index:10}
+nav button{background:none;border:none;font-size:.68rem;color:var(--grå);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 10px;border-radius:10px}
+nav button .ikon{font-size:1.25rem}
+nav button.aktiv{color:var(--grønn);background:var(--grønn-lys)}
+.fane{display:none}
+.fane.aktiv{display:block}
+.økt{border:1px solid var(--linje);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.økt.done{background:var(--grønn-lys);border-color:var(--grønn-mid)}
+.økt input[type=checkbox]{width:22px;height:22px;accent-color:var(--grønn);flex-shrink:0;margin-top:2px}
+.økt .tittel{font-weight:600;font-size:.88rem}
+.økt .detalj{font-size:.8rem;color:#555;margin-top:2px}
+.uke-hode{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px}
+.uke-hode h3{margin:0;font-size:.9rem}
+.badge{font-size:.7rem;background:var(--grønn-lys);color:var(--grønn);padding:2px 8px;border-radius:99px;font-weight:600}
+.badge.nå{background:var(--gul);color:#7a5a00}
+.vane{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--linje);font-size:.88rem}
+.vane:last-child{border-bottom:none}
+.vane input{width:22px;height:22px;accent-color:var(--grønn)}
+.rad{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=date],input[type=text]{border:1px solid var(--linje);border-radius:8px;padding:9px 10px;font-size:.95rem;width:110px;background:#fff}
+button.primær{background:var(--grønn);color:#fff;border:none;border-radius:9px;padding:10px 16px;font-size:.9rem;font-weight:600;cursor:pointer}
+button.sekundær{background:#fff;color:var(--grønn);border:1px solid var(--grønn-mid);border-radius:9px;padding:8px 14px;font-size:.82rem;cursor:pointer}
+.stat-rad{display:flex;gap:10px;margin-bottom:14px}
+.stat{flex:1;background:var(--kort);border:1px solid var(--linje);border-radius:var(--radius);padding:12px;text-align:center;box-shadow:var(--skygge)}
+.stat .tall{font-size:1.3rem;font-weight:700;color:var(--grønn)}
+.stat .navn{font-size:.68rem;color:var(--grå);margin-top:2px}
+.energi-knapper{display:flex;gap:6px;justify-content:space-between}
+.energi-knapper button{flex:1;font-size:1.4rem;background:#fff;border:1px solid var(--linje);border-radius:10px;padding:8px 0;cursor:pointer}
+.energi-knapper button.valgt{background:var(--grønn-lys);border-color:var(--grønn)}
+details{border:1px solid var(--linje);border-radius:10px;margin-bottom:8px;background:#fff}
+details summary{padding:12px 14px;font-weight:600;font-size:.88rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details summary::after{content:"+";color:var(--grønn);font-size:1.1rem}
+details[open] summary::after{content:"–"}
+details .innhold{padding:0 14px 14px;font-size:.85rem;line-height:1.55;color:#444}
+details .innhold p{margin-bottom:8px}
+details .innhold ul{margin:0 0 8px 18px}
+details .innhold li{margin-bottom:5px}
+svg.graf{width:100%;height:180px;display:block}
+.logg-liste{font-size:.85rem}
+.logg-liste .rad-l{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid var(--linje)}
+.logg-liste .rad-l:last-child{border:none}
+.slett{color:var(--rød);background:none;border:none;cursor:pointer;font-size:.85rem}
+.info-boks{background:var(--grønn-lys);border-radius:10px;padding:12px 14px;font-size:.83rem;line-height:1.5;margin-bottom:12px}
+.advarsel{background:#fff3e0;border-radius:10px;padding:12px 14px;font-size:.83rem;line-height:1.5;margin-bottom:12px}
+.fremgang{height:10px;background:var(--linje);border-radius:99px;overflow:hidden;margin-top:8px}
+.fremgang div{height:100%;background:linear-gradient(90deg,var(--grønn-mid),var(--grønn));border-radius:99px;transition:width .4s}
+label.felt{font-size:.75rem;color:var(--grå);display:block;margin-bottom:3px}

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2d6a4f">
+<title>Ingeborgs plan – Jentemila & ny livsstil</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>🏃‍♀️ Ingeborgs plan</h1>
+  <div class="sub">Jentemila · trening · energi · gamle klær</div>
+  <div class="countdown"><span>Jentemila 10 km</span><b id="nedtelling"></b></div>
+</header>
+
+<main>
+
+<!-- ============ I DAG ============ -->
+<section id="fane-idag" class="fane aktiv">
+  <div class="stat-rad">
+    <div class="stat"><div class="tall" id="s-økter">0</div><div class="navn">økter fullført</div></div>
+    <div class="stat"><div class="tall" id="s-streak">0</div><div class="navn">dager på rad m/ vaner</div></div>
+    <div class="stat"><div class="tall" id="s-vekt">–</div><div class="navn">siste vekt (kg)</div></div>
+  </div>
+
+  <div class="kort">
+    <h2>📅 Dagens økt</h2>
+    <div id="dagens-økt"></div>
+  </div>
+
+  <div class="kort">
+    <h2>✅ Dagens vaner</h2>
+    <div id="vaner"></div>
+    <p class="muted" style="margin-top:8px">Vanene er viktigere enn vekta. Kryss av det du fikk til – ikke alt må være perfekt.</p>
+  </div>
+
+  <div class="kort">
+    <h2>⚡ Energi i dag</h2>
+    <div class="energi-knapper" id="energi"></div>
+    <p class="muted" style="margin-top:8px">Målet ditt er mer energi og overskudd – følg med på om pilen peker riktig vei.</p>
+  </div>
+</section>
+
+<!-- ============ PLAN ============ -->
+<section id="fane-plan" class="fane">
+  <div class="info-boks">
+    <b>Målet for Jentemila:</b> fullføre 10 km med god følelse, med planlagte gå- og joggeintervaller. Ingen skal løpe hele veien etter 6 uker – intervallmetoden (jogg/gå) er tryggest, skånsomst og faktisk ofte raskest for nybegynnere.
+  </div>
+  <div id="plan-uker"></div>
+
+  <div class="kort" style="margin-top:16px">
+    <h2>🔁 Etter Jentemila: ny livsstil</h2>
+    <p style="font-size:.85rem;line-height:1.55">Fra uke 7 er malen enkel og varig: <b>2–3 økter i uka</b>, booket i kalenderen som avtaler.</p>
+    <div class="økt" style="margin-top:10px"><div><div class="tittel">Økt A – jogg/gåtur 30–40 min</div><div class="detalj">Behold intervallformen du liker best. Prat-tempo.</div></div></div>
+    <div class="økt"><div><div class="tittel">Økt B – styrke hjemme 15–20 min</div><div class="detalj">Knebøy, utfall, hoftehev, planke – 2–3 runder. Viktig for forbrenning og for å «stramme opp».</div></div></div>
+    <div class="økt"><div><div class="tittel">Økt C (valgfri) – noe sosialt</div><div class="detalj">Løpetur med venninnene, tur med familien, gruppetime. Sosial trening er den som varer.</div></div></div>
+  </div>
+</section>
+
+<!-- ============ MAT ============ -->
+<section id="fane-mat" class="fane">
+  <div class="info-boks">
+    <b>Prinsippet:</b> fast rotasjon av få, enkle, glutenfrie måltider. Protein + grønt i hvert måltid gjør deg mett av mindre – da kommer kaloriunderskuddet av seg selv, uten telling. Gjenta favorittene så ofte du vil.
+  </div>
+
+  <div class="kort">
+    <h2>🍽️ Ukemeny-mal</h2>
+    <p class="muted" style="margin-bottom:10px">Dette er en mal, ikke en tvangstrøye. Bytt fritt mellom alternativene – poenget er at du aldri må «finne på» et måltid.</p>
+
+    <h3>Frokost (velg én, samme hver dag er helt fint)</h3>
+    <div class="økt"><div><div class="tittel">A: Skyr-bolle</div><div class="detalj">Skyr/kvarg (300 g) + bær (frosne er billigst) + neve glutenfri granola eller nøtter.</div></div></div>
+    <div class="økt"><div><div class="tittel">B: Egg + knekkebrød</div><div class="detalj">2 egg (kokt/stekt) + 2 glutenfrie knekkebrød m/ ost eller kaviar + ½ paprika/agurk.</div></div></div>
+    <div class="økt"><div><div class="tittel">C: Havregrøt (glutenfri havre)</div><div class="detalj">Glutenfri havregryn kokt i melk + skje peanøttsmør + banan/bær.</div></div></div>
+
+    <h3>Lunsj (velg én)</h3>
+    <div class="økt"><div><div class="tittel">A: Restemiddag</div><div class="detalj">Lag alltid 1–2 porsjoner ekstra middag. Null innsats, perfekt lunsj.</div></div></div>
+    <div class="økt"><div><div class="tittel">B: Salat-i-boks (søndagsprep)</div><div class="detalj">3 bokser på søndag: kylling/laks/egg + salat + tomat + mais + litt fetaost. Holder til onsdag.</div></div></div>
+    <div class="økt"><div><div class="tittel">C: Nødløsning</div><div class="detalj">Glutenfritt knekkebrød m/ cottage cheese eller makrell i tomat + frukt. 2 minutter.</div></div></div>
+
+    <h3>Middag – roter på 5 maler (15–20 min)</h3>
+    <div class="økt"><div><div class="tittel">1: Kylling + frosne grønnsaker + ris</div><div class="detalj">Strimlet kylling i panna, wokgrønnsaker fra frysen, ferdigris. Tamari/glutenfri soyasaus.</div></div></div>
+    <div class="økt"><div><div class="tittel">2: Laks/torsk i ovn + potet + brokkoli</div><div class="detalj">Alt i ovnen på 200° i 20 min mens dere gjør noe annet.</div></div></div>
+    <div class="økt"><div><div class="tittel">3: Kjøttdeigform</div><div class="detalj">Kjøttdeig + hakkede tomater + bønner + taco-krydder (sjekk glutenfri). Server m/ ris eller i glutenfri wrap. Tvillingvennlig.</div></div></div>
+    <div class="økt"><div><div class="tittel">4: Omelett/eggewrap</div><div class="detalj">3 egg + skinke + ost + grønnsaker. Middag på 10 min de slitne dagene.</div></div></div>
+    <div class="økt"><div><div class="tittel">5: Glutenfri pasta + kylling/reker</div><div class="detalj">Pasta + protein + crème fraîche lett + spinat. Barnas favoritt og din.</div></div></div>
+
+    <h3>Kos (planlagt, ikke tilfeldig)</h3>
+    <div class="økt"><div><div class="tittel">Hverdag: én bevisst porsjon</div><div class="detalj">F.eks. 2–4 sjokoladebiter etter middag, ved bordet – ikke ved PC-en. Skriv den inn som en del av dagen, så forsvinner «snik-følelsen».</div></div></div>
+    <div class="økt"><div><div class="tittel">Helg: fredet</div><div class="detalj">Vin og kos med besøk er en del av planen. Eneste grep: spis vanlig middag først, og tilbake til rotasjonen mandag – «aldri to dager på rad».</div></div></div>
+  </div>
+
+  <div class="kort">
+    <h2>🛒 Fast handleliste (grunnpakka)</h2>
+    <p style="font-size:.85rem;line-height:1.6">Egg · skyr/kvarg · cottage cheese · kylling · laks/torsk · kjøttdeig · frosne bær · frosne wokgrønnsaker · ferdigris · poteter · glutenfri havregryn · glutenfrie knekkebrød · glutenfri pasta · bønner/hakkede tomater · ost · frukt · te/kaffe · pellegrino/farris til «pause-ritualet».</p>
+    <p class="muted" style="margin-top:8px">Christians regel: det som ikke står på lista over av søtt/snacks, blir ikke med hjem i hverdagen. Helgekos handles til helgen – og spises opp i helgen.</p>
+  </div>
+
+  <div class="kort">
+    <h2>📏 Porsjoner uten telling</h2>
+    <p style="font-size:.85rem;line-height:1.6">Bruk tallerkenmodellen: <b>½ tallerken grønnsaker · ¼ protein · ¼ ris/potet/pasta.</b> Spis rolig, og vent 10 min før eventuell påfyll. Med dette + kutt i småspisingen lander du typisk på et passe underskudd uten å telle en eneste kalori. Blir vekta stående stille i 3–4 uker: reduser kvelds-/koseporsjonen litt før du rører måltidene.</p>
+  </div>
+</section>
+
+<!-- ============ LOGG ============ -->
+<section id="fane-logg" class="fane">
+  <div class="kort">
+    <h2>⚖️ Vekt</h2>
+    <p class="muted" style="margin-bottom:10px">Vei deg 1–2 ganger i uka, samme tidspunkt (f.eks. onsdag morgen). Dagsvariasjon på ±1 kg er normalt og betyr ingenting – se på trenden.</p>
+    <div class="rad" style="margin-bottom:12px">
+      <input type="number" id="vekt-inn" step="0.1" placeholder="kg" inputmode="decimal">
+      <input type="date" id="vekt-dato">
+      <button class="primær" onclick="leggTilVekt()">Lagre</button>
+    </div>
+    <svg class="graf" id="vekt-graf" viewBox="0 0 600 180" preserveAspectRatio="none"></svg>
+    <div id="vekt-mål-tekst" class="muted" style="margin-top:6px"></div>
+    <div class="fremgang"><div id="vekt-bar" style="width:0%"></div></div>
+    <h3>Historikk</h3>
+    <div class="logg-liste" id="vekt-liste"></div>
+  </div>
+
+  <div class="kort">
+    <h2>⚙️ Innstillinger</h2>
+    <div class="rad" style="margin-bottom:10px">
+      <div><label class="felt">Startvekt (kg)</label><input type="number" id="set-start" step="0.1"></div>
+      <div><label class="felt">Trivselsvekt/mål (kg)</label><input type="number" id="set-mål" step="0.1"></div>
+    </div>
+    <div class="rad" style="margin-bottom:12px">
+      <div><label class="felt">Løpsdato (Jentemila)</label><input type="date" id="set-løpsdato"></div>
+      <div><label class="felt">Planstart (mandag)</label><input type="date" id="set-planstart"></div>
+    </div>
+    <button class="primær" onclick="lagreInnstillinger()">Lagre innstillinger</button>
+    <h3>Data</h3>
+    <div class="rad">
+      <button class="sekundær" onclick="eksporter()">Eksporter (JSON)</button>
+      <button class="sekundær" onclick="document.getElementById('import-fil').click()">Importer</button>
+      <input type="file" id="import-fil" accept=".json" style="display:none" onchange="importer(event)">
+    </div>
+    <p class="muted" style="margin-top:8px">Alt lagres kun lokalt i nettleseren på denne enheten. Ta en eksport i blant som backup.</p>
+  </div>
+</section>
+
+<!-- ============ KUNNSKAP ============ -->
+<section id="fane-kunnskap" class="fane">
+  <div class="info-boks">Alt her er basert på det forskningen faktisk viser om varig vektendring – ikke kjappe fikser. Kort versjon: <b>små endringer som tåler en travel hverdag, slår store endringer som ikke gjør det.</b></div>
+
+  <details open>
+    <summary>🎯 Er målet realistisk?</summary>
+    <div class="innhold">
+      <p><b>Ja.</b> Med 165 cm og 66 kg er du i normalvekt, og målet ditt handler egentlig om form, energi og å trives i klærne – det er sunnere og mer oppnåelig enn et rent kilotall.</p>
+      <p>Realistisk tempo er <b>0,25–0,5 kg per uke</b>. Det høres lite ut, men det er tempoet som faktisk varer – studier på vedlikehold viser at rask vektnedgang er den sterkeste oppskriften på å gli tilbake (som du har opplevd). Regn med at de gamle klærne passer i løpet av <b>6–12 måneder</b>, med synlig forskjell mye tidligere fordi trening endrer formen før vekta.</p>
+      <p>Merk også: «gravid-følelsen» i magen etter tvillinger kan delvis skyldes svekket kjernemuskulatur/delte magemuskler (rectusdiastase), ikke bare fett. Styrkeøvelsene i planen hjelper – og hvis magen buler tydelig ved situps, er en time hos fysioterapeut med kompetanse på barsel verdt det.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>🍫 Søtsug-strategien (den viktigste)</summary>
+    <div class="innhold">
+      <p>Sjokolade «mellom oppgaver» er ikke sult – det er en <b>overgangsvane</b>: hjernen vil ha en belønning/pause ved skifte av oppgave. Da virker ikke forbud, men det gjør dette:</p>
+      <ul>
+        <li><b>Ute av syne:</b> ingen søtsaker fremme eller i skuffen på jobb/hjemme. Synlighet er den sterkeste enkeltfaktoren for småspising. (Dette er Christians jobb – se hans avsnitt.)</li>
+        <li><b>Erstatt ritualet, ikke bare fjern det:</b> mellom oppgaver → reis deg, hent te/kaffe, frukt, tyggis, eller 2 min ut på trappa. Samme pause, ny handling.</li>
+        <li><b>Planlagt kos i stedet for tilfeldig:</b> én bevisst søtsak-porsjon om dagen hvis du vil, spist ved bordet – ikke ved PC-en. Planlagt kos gir null skam og fjerner «alt eller ingenting»-fella.</li>
+        <li><b>Helgene er fredet:</b> vin og kos med besøk er en del av planen (80/20-prinsippet), ikke et brudd på den. Fleksibel moderasjon gir bedre langtidsresultat enn rigide regler – det er godt dokumentert.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>🍽️ Mat: enkelt, glutenfritt, repeterbart</summary>
+    <div class="innhold">
+      <p>Du trenger ikke telle kalorier. Du trenger en <b>fast rotasjon av 3–4 enkle måltider</b> du liker – at du gjerne spiser det samme ofte er faktisk en fordel forskningsmessig (mindre beslutningsslitasje, bedre etterlevelse).</p>
+      <p><b>Prinsippene per måltid:</b> protein + grønnsaker/fiber først, så blir du mett av mindre. Sikt på proteinkilde i hvert måltid (egg, kylling, fisk, cottage cheese, skyr, bønner).</p>
+      <ul>
+        <li><b>Frokost:</b> skyr/yoghurt m/ bær og glutenfri granola, eller egg + glutenfritt knekkebrød.</li>
+        <li><b>Lunsj:</b> restemiddag, eller salat-i-boks med kylling/laks (kan lages 3 stk på søndag).</li>
+        <li><b>Middag:</b> «mal»: proteinkilde + frosne grønnsaker + ris/potet. 15 min. Gjenta favorittene uten dårlig samvittighet.</li>
+        <li><b>Drikke:</b> vann/pellegrino i hverdagen; sukkerholdig drikke er de letteste kaloriene å kutte.</li>
+      </ul>
+      <p>Et moderat underskudd (~300–400 kcal/dag) oppstår som regel av seg selv når småspisingen mellom oppgaver erstattes og måltidene har mer protein. Ikke hopp over måltider – det er det som utløser søtsug kl. 15.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>💙 Christians rolle (forskningsbasert)</summary>
+    <div class="innhold">
+      <p>Partnerstøtte er en av de best dokumenterte suksessfaktorene – men <b>bare riktig type</b>. Studier skiller tydelig mellom støtte som hjelper og «hjelp» som slår tilbake:</p>
+      <p><b>Det som virker (instrumentell + autonomistøtte):</b></p>
+      <ul>
+        <li><b>Rydd miljøet:</b> ikke kjøp, ikke spis og ikke oppbevar synlig det som frister – akkurat som du selv foreslo. Dette er målbart en av de mest effektive partnerhandlingene.</li>
+        <li><b>Frigjør tid:</b> ta tvillingene ved hver planlagte økt. Treningstidene er avtaler i felles kalender som du beskytter – det er din «organisering», og den krever null planleggingsenergi av deg.</li>
+        <li><b>Ros innsats, aldri kropp eller tall:</b> «så bra du kom deg ut i dag» – ikke kommentarer om vekt eller utseende.</li>
+        <li><b>Bli med når det passer:</b> felles kveldstur teller som økt for henne og er bra for dere begge.</li>
+      </ul>
+      <p><b>Det som slår tilbake (unngå):</b> minne henne på planen, kommentere hva hun spiser, spørre om vekta, overvåke appen. Forskning på «social control» i par viser at dette gir mer snik-spising og lavere motivasjon. Appen er hennes – du skal aldri sjekke den.</p>
+      <p>Med din ADHD: din jobb er bevisst gjort <b>regel-basert, ikke planleggings-basert</b>: (1) ikke ta fristelser inn i huset, (2) beskytt øktene i kalenderen, (3) ros innsats. Tre regler, ingen organisering.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>🏃‍♀️ Hvorfor jogg/gå-intervaller?</summary>
+    <div class="innhold">
+      <p>Fra gå-grunnlag til 10 km på 6 uker er helt gjennomførbart med run/walk-metoden (kjent fra Galloway og «None to Run»-tilnærminger). Gåpausene senker belastningen på sener og ledd (der nybegynnerskader kommer), holder pulsen i prat-sone, og gjør at løpsdagen føles god i stedet for som straff.</p>
+      <ul>
+        <li>Alt joggetempo skal være <b>prat-tempo</b> – kan du ikke snakke i hele setninger, jogger du for fort.</li>
+        <li>Vondter i kne/legg som ikke går over etter en hviledag: bytt økten med rask gange. Å møte opp på startstreken frisk er viktigst.</li>
+        <li>På løpsdagen: start med intervallene fra uke 5/6 og hold dem hele veien – ikke la startfeltet lure deg til å droppe gåpausene de første kilometerne.</li>
+        <li>Etter løpet: registrer dere gjerne på neste lavterskelløp med venninnene. En ny «deadline» er den enkleste motivasjonsmotoren som finnes.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>🔄 Hvorfor det holder denne gangen</summary>
+    <div class="innhold">
+      <p>Tidligere «krafttak» gled tilbake fordi krafttak per definisjon er midlertidige. Det som kjennetegner folk som holder vekta (fra bl.a. National Weight Control Registry og nyere vanedannelses-forskning):</p>
+      <ul>
+        <li><b>Selvmonitorering:</b> jevnlig veiing og enkel loggføring – det denne appen gjør på 30 sekunder om dagen.</li>
+        <li><b>Faste rutiner fremfor viljestyrke:</b> samme treningstider, samme frokoster. Viljestyrke er en tom batteripakke i en travel hverdag – rutiner koster ingenting.</li>
+        <li><b>Fleksibilitet:</b> planlagt kos i helger, og en «aldri to dager på rad»-regel i stedet for perfeksjonisme. Én glipp er data, ikke nederlag.</li>
+        <li><b>Identitet:</b> målet er ikke «gå ned X kg», men «jeg er en som trener 2–3 ganger i uka». Jentemila med venninnene er akkurat en sånn identitetsmarkør.</li>
+        <li><b>Søvn:</b> kort natt gir målbart mer søtsug dagen etter. Med 5-åringer er dette lettere sagt enn gjort, men prioriter leggetid de dagene du kan.</li>
+      </ul>
+      <p class="muted">NB: Dette er generell, forskningsbasert veiledning, ikke medisinsk rådgivning. Ved spørsmål om helse, ta det med fastlegen.</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<nav>
+  <button class="aktiv" data-fane="idag"><span class="ikon">☀️</span>I dag</button>
+  <button data-fane="plan"><span class="ikon">🗓️</span>Plan</button>
+  <button data-fane="mat"><span class="ikon">🍽️</span>Mat</button>
+  <button data-fane="logg"><span class="ikon">📈</span>Logg</button>
+  <button data-fane="kunnskap"><span class="ikon">💡</span>Kunnskap</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>

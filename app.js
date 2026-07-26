@@ -228,6 +228,182 @@ function importer(ev){
   r.readAsText(f);
 }
 
+/* ===================== CHAT ===================== */
+/* VIKTIG: Anthropic-nøkkelen ligger ALDRI her. Alle AI-kall går via
+   Christians Cloudflare Worker "kh-api", som holder nøkkelen hemmelig.
+   ▼ Bekreft at denne URL-en peker på kh-api-Workeren din: */
+const KH_API_BASE = 'https://kh-api.cheggen.workers.dev';
+const CHAT_URL = KH_API_BASE + '/chat';
+
+let chatHistorikk = []; // [{role:'user'|'assistant', content:'...'}]
+let chatVenter = false;
+
+/* Kort, hyggelig sammendrag av utviklingen – dette er alt appen deler med AI-en. */
+function byggSammendrag(){
+  const s = data.settings;
+  const nå = ukeNr();
+  const linjer = [];
+
+  // Uke i planen
+  if(nå < 1) linjer.push(`Planen har ikke startet ennå (starter ${s.planStart}).`);
+  else if(nå > 6) linjer.push('Jentemila er gjennomført – nå i vedlikeholds-/livsstilsfasen.');
+  else linjer.push(`Er i uke ${nå} av 6 i Jentemila-planen.`);
+
+  // Økter denne uka
+  const uke = PLAN.find(u=>u.uke===nå);
+  if(uke){
+    const gjort = uke.økter.filter(ø=>data.økter[ø.id]).length;
+    linjer.push(`Økter denne uka: ${gjort} av ${uke.økter.length} fullført.`);
+  }
+  linjer.push(`Totalt fullførte økter så langt: ${Object.values(data.økter).filter(Boolean).length}.`);
+
+  // Vane-streak
+  let streak = 0; const dag = new Date();
+  for(let i=0;i<365;i++){
+    const k = dag.toISOString().slice(0,10);
+    const v = data.vaner[k];
+    const antall = v ? Object.values(v).filter(Boolean).length : 0;
+    if(antall >= 3) streak++; else if(i>0) break;
+    dag.setDate(dag.getDate()-1);
+  }
+  linjer.push(`Vane-streak: ${streak} dager på rad med minst 3 gode vaner.`);
+
+  // Dagens vaner
+  const iD = data.vaner[iDag()];
+  if(iD){
+    const kryss = VANER.map((n,i)=> iD['v'+i] ? '✓' : '✗');
+    linjer.push(`Dagens vaner (${VANER.length}): ${kryss.join(' ')} (rekkefølge: kos, søtsug-erstatt, protein, bevegelse, vann).`);
+  }
+
+  // Energi siste dagene
+  const energiDager = Object.keys(data.energi).sort().slice(-4);
+  if(energiDager.length){
+    const merk = ['veldig lav','lav','middels','god','topp'];
+    const sisteE = data.energi[energiDager[energiDager.length-1]];
+    const snitt = energiDager.reduce((a,d)=>a+data.energi[d],0)/energiDager.length;
+    linjer.push(`Energi i dag: ${merk[sisteE-1]} (${sisteE}/5). Snitt siste ${energiDager.length} dager: ${snitt.toFixed(1)}/5.`);
+  }
+
+  // Vekttrend
+  const sv = [...data.vekter].sort((a,b)=>a.d.localeCompare(b.d));
+  if(sv.length){
+    const siste = sv[sv.length-1].kg;
+    const nedgang = s.startWeight - siste;
+    let trend = '';
+    if(sv.length>=2){
+      const forrige = sv[sv.length-2];
+      const diff = siste - forrige.kg;
+      trend = Math.abs(diff)<0.05 ? ' (stabil siden forrige veiing)' : diff<0 ? ` (${Math.abs(diff).toFixed(1)} kg ned siden forrige veiing)` : ` (${diff.toFixed(1)} kg opp siden forrige veiing)`;
+    }
+    linjer.push(`Vekt: nå ${siste.toFixed(1)} kg, start ${s.startWeight} kg, trivselsmål ${s.goalWeight} kg. ${nedgang>=0?nedgang.toFixed(1)+' kg ned totalt':Math.abs(nedgang).toFixed(1)+' kg opp totalt'}${trend}.`);
+  } else {
+    linjer.push(`Ingen vektmåling registrert ennå. Start ${s.startWeight} kg, mål ${s.goalWeight} kg.`);
+  }
+
+  const løp = new Date(s.raceDate+'T09:00');
+  const d = Math.ceil((løp - new Date())/(864e5));
+  if(d>0) linjer.push(`Det er ${d} dager til Jentemila (10 km).`);
+
+  return linjer.join('\n');
+}
+
+const chatVindu = () => document.getElementById('chat-vindu');
+function leggBoble(role, tekst){
+  const tom = document.getElementById('chat-tom');
+  if(tom) tom.remove();
+  const b = document.createElement('div');
+  b.className = 'boble ' + (role==='user' ? 'meg' : 'ai');
+  // enkel **fet** -> <b>
+  b.innerHTML = tekst.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  chatVindu().appendChild(b);
+  chatVindu().scrollTop = chatVindu().scrollHeight;
+  return b;
+}
+function visSkriver(){
+  const s = document.createElement('div');
+  s.className = 'chat-skriver'; s.id = 'chat-skriver';
+  s.innerHTML = '<span></span><span></span><span></span>';
+  chatVindu().appendChild(s);
+  chatVindu().scrollTop = chatVindu().scrollHeight;
+}
+function fjernSkriver(){ const s = document.getElementById('chat-skriver'); if(s) s.remove(); }
+function visChatFeil(html){
+  const el = document.getElementById('chat-feil');
+  el.innerHTML = html;
+  el.style.display = 'block';
+}
+function skjulChatFeil(){ document.getElementById('chat-feil').style.display='none'; }
+
+async function sendChat(tekst){
+  tekst = (tekst||'').trim();
+  if(!tekst || chatVenter) return;
+  skjulChatFeil();
+  const inp = document.getElementById('chat-tekst');
+  inp.value = ''; inp.style.height = 'auto';
+  leggBoble('user', tekst);
+  chatHistorikk.push({role:'user', content:tekst});
+
+  chatVenter = true;
+  document.getElementById('chat-send').disabled = true;
+  visSkriver();
+
+  try {
+    const kontroll = new AbortController();
+    const timeout = setTimeout(()=>kontroll.abort(), 45000);
+    const res = await fetch(CHAT_URL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        summary: byggSammendrag(),
+        messages: chatHistorikk.slice(-12)
+      }),
+      signal: kontroll.signal
+    });
+    clearTimeout(timeout);
+    if(!res.ok){
+      let detalj = '';
+      try { const j = await res.json(); detalj = j.error || ''; } catch(e){}
+      throw new Error(`Server svarte ${res.status}. ${detalj}`);
+    }
+    const j = await res.json();
+    const svar = (j.reply || j.text || '').trim();
+    fjernSkriver();
+    if(!svar) throw new Error('Tomt svar fra serveren.');
+    leggBoble('assistant', svar);
+    chatHistorikk.push({role:'assistant', content:svar});
+  } catch(err){
+    fjernSkriver();
+    // fjern siste bruker-melding fra historikken så den kan prøves på nytt
+    chatHistorikk.pop();
+    const melding = err.name === 'AbortError'
+      ? 'Det tok for lang tid å få svar. Sjekk nettet og prøv igjen.'
+      : 'Får ikke tak i støttespilleren akkurat nå. Det kan være nett eller at serveren hviler.';
+    visChatFeil(`${melding} <button id="chat-prøv">Prøv igjen</button>`);
+    const p = document.getElementById('chat-prøv');
+    if(p) p.onclick = ()=>{ skjulChatFeil(); sendChat(tekst); };
+  } finally {
+    chatVenter = false;
+    document.getElementById('chat-send').disabled = false;
+  }
+}
+
+function initChat(){
+  const inp = document.getElementById('chat-tekst');
+  const send = document.getElementById('chat-send');
+  if(!inp || !send) return;
+  // auto-vekst
+  inp.addEventListener('input', ()=>{ inp.style.height='auto'; inp.style.height=Math.min(inp.scrollHeight,120)+'px'; });
+  // Enter = send, Shift+Enter = ny linje
+  inp.addEventListener('keydown', e=>{
+    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChat(inp.value); }
+  });
+  send.onclick = ()=> sendChat(inp.value);
+  document.querySelectorAll('#chat-forslag .forslag').forEach(b=>{
+    b.onclick = ()=> sendChat(b.dataset.tekst);
+  });
+}
+
 /* ===================== INIT ===================== */
 function renderAlt(){ nedtelling(); renderPlan(); renderDagens(); renderVaner(); renderEnergi(); renderStats(); renderVekt(); fyllInnstillinger(); }
 renderAlt();
+initChat();

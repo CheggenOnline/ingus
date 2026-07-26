@@ -4,13 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2d6a4f">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Ingeborg">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
 <title>Ingeborgs plan – Jentemila & ny livsstil</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -234,6 +227,33 @@
   </details>
 </section>
 
+<!-- ============ CHAT ============ -->
+<section id="fane-chat" class="fane">
+  <div class="info-boks">
+    <b>💬 Din støttespiller</b> – en vennlig AI du kan tenke høyt med. Den kjenner planen din og hvordan uka har gått, og er her for å <b>heie og hjelpe</b> – aldri for å dømme eller kontrollere. Alt du skriver blir sendt trygt via Christians server, som <b>ikke lagrer noe</b>. Historikken forsvinner når du lukker appen.
+  </div>
+
+  <div class="chat-vindu" id="chat-vindu">
+    <div class="chat-tom" id="chat-tom">
+      <div class="chat-tom-ikon">💬</div>
+      <p>Hei Ingeborg! 🌿 Jeg er her for deg. Fortell hvordan dagen har vært, spør om planen, eller bare tenk høyt.</p>
+      <div class="chat-forslag" id="chat-forslag">
+        <button class="forslag" data-tekst="Jeg spiste litt mer kos enn planlagt i dag – hvordan tenker jeg om det?">Litt mye kos i dag 🍫</button>
+        <button class="forslag" data-tekst="Jeg er sliten og gruer meg til dagens økt. Noen tanker?">Sliten før økt 😴</button>
+        <button class="forslag" data-tekst="Hvordan har uka mi sett ut så langt?">Hvordan går det? 📊</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-feil" id="chat-feil" style="display:none"></div>
+
+  <div class="chat-inn">
+    <textarea id="chat-tekst" rows="1" placeholder="Skriv til støttespilleren din…" inputmode="text"></textarea>
+    <button class="chat-send" id="chat-send" aria-label="Send">➤</button>
+  </div>
+  <p class="muted" style="margin-top:6px;text-align:center">AI-en kan ta feil og er ingen erstatning for lege. Den er her for å støtte, ikke styre. 💚</p>
+</section>
+
 </main>
 
 <nav>
@@ -242,8 +262,9 @@
   <button data-fane="mat"><span class="ikon">🍽️</span>Mat</button>
   <button data-fane="logg"><span class="ikon">📈</span>Logg</button>
   <button data-fane="kunnskap"><span class="ikon">💡</span>Kunnskap</button>
+  <button data-fane="chat"><span class="ikon">💬</span>Chat</button>
 </nav>
 
-<script src="app.js"></script>
+<script src="app.js?v=20260726"></script>
 </body>
 </html>

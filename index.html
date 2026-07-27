@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2d6a4f">
 <title>Ingeborgs plan – Jentemila & ny livsstil</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20260727">
 </head>
 <body>
 
@@ -65,30 +65,36 @@
     <b>Prinsippet:</b> fast rotasjon av få, enkle, glutenfrie måltider. Protein + grønt i hvert måltid gjør deg mett av mindre – da kommer kaloriunderskuddet av seg selv, uten telling. Gjenta favorittene så ofte du vil.
   </div>
 
+  <!-- NY: Logg et måltid -->
   <div class="kort">
-    <h2>🍽️ Ukemeny-mal</h2>
-    <p class="muted" style="margin-bottom:10px">Dette er en mal, ikke en tvangstrøye. Bytt fritt mellom alternativene – poenget er at du aldri må «finne på» et måltid.</p>
+    <h2>🍎 Logg et måltid</h2>
+    <p class="muted" style="margin-bottom:4px">Ett trykk – ingen kaloritelling. Bare en enkel oversikt over dagen, hvis du vil ha den. Helt frivillig. 🌿</p>
+    <div class="logg-knapper" id="hurtig-knapper"></div>
+    <div class="logg-knapper" id="fav-knapper" style="margin-top:8px"></div>
+    <div class="rad" style="margin-top:12px">
+      <button class="sekundær" onclick="leggFavoritt()">＋ Egen knapp</button>
+      <button class="sekundær" id="fav-endre" style="display:none" onclick="toggleFavRediger()">✏️ Endre knapper</button>
+      <button class="sekundær" onclick="visMatTekst()">🤖 Beskriv med ord</button>
+      <button class="sekundær" onclick="document.getElementById('mat-foto-inn').click()">📷 Ta bilde</button>
+      <input type="file" id="mat-foto-inn" accept="image/*" capture="environment" style="display:none" onchange="analyserMatBilde(event)">
+    </div>
+    <div id="mat-ai-panel"></div>
+  </div>
 
-    <h3>Frokost (velg én, samme hver dag er helt fint)</h3>
-    <div class="økt"><div><div class="tittel">A: Skyr-bolle</div><div class="detalj">Skyr/kvarg (300 g) + bær (frosne er billigst) + neve glutenfri granola eller nøtter.</div></div></div>
-    <div class="økt"><div><div class="tittel">B: Egg + knekkebrød</div><div class="detalj">2 egg (kokt/stekt) + 2 glutenfrie knekkebrød m/ ost eller kaviar + ½ paprika/agurk.</div></div></div>
-    <div class="økt"><div><div class="tittel">C: Havregrøt (glutenfri havre)</div><div class="detalj">Glutenfri havregryn kokt i melk + skje peanøttsmør + banan/bær.</div></div></div>
+  <!-- NY: Dagens matlogg -->
+  <div class="kort">
+    <h2>📝 Dagens matlogg</h2>
+    <div class="logg-liste" id="matlogg-liste"></div>
+  </div>
 
-    <h3>Lunsj (velg én)</h3>
-    <div class="økt"><div><div class="tittel">A: Restemiddag</div><div class="detalj">Lag alltid 1–2 porsjoner ekstra middag. Null innsats, perfekt lunsj.</div></div></div>
-    <div class="økt"><div><div class="tittel">B: Salat-i-boks (søndagsprep)</div><div class="detalj">3 bokser på søndag: kylling/laks/egg + salat + tomat + mais + litt fetaost. Holder til onsdag.</div></div></div>
-    <div class="økt"><div><div class="tittel">C: Nødløsning</div><div class="detalj">Glutenfritt knekkebrød m/ cottage cheese eller makrell i tomat + frukt. 2 minutter.</div></div></div>
-
-    <h3>Middag – roter på 5 maler (15–20 min)</h3>
-    <div class="økt"><div><div class="tittel">1: Kylling + frosne grønnsaker + ris</div><div class="detalj">Strimlet kylling i panna, wokgrønnsaker fra frysen, ferdigris. Tamari/glutenfri soyasaus.</div></div></div>
-    <div class="økt"><div><div class="tittel">2: Laks/torsk i ovn + potet + brokkoli</div><div class="detalj">Alt i ovnen på 200° i 20 min mens dere gjør noe annet.</div></div></div>
-    <div class="økt"><div><div class="tittel">3: Kjøttdeigform</div><div class="detalj">Kjøttdeig + hakkede tomater + bønner + taco-krydder (sjekk glutenfri). Server m/ ris eller i glutenfri wrap. Tvillingvennlig.</div></div></div>
-    <div class="økt"><div><div class="tittel">4: Omelett/eggewrap</div><div class="detalj">3 egg + skinke + ost + grønnsaker. Middag på 10 min de slitne dagene.</div></div></div>
-    <div class="økt"><div><div class="tittel">5: Glutenfri pasta + kylling/reker</div><div class="detalj">Pasta + protein + crème fraîche lett + spinat. Barnas favoritt og din.</div></div></div>
-
-    <h3>Kos (planlagt, ikke tilfeldig)</h3>
-    <div class="økt"><div><div class="tittel">Hverdag: én bevisst porsjon</div><div class="detalj">F.eks. 2–4 sjokoladebiter etter middag, ved bordet – ikke ved PC-en. Skriv den inn som en del av dagen, så forsvinner «snik-følelsen».</div></div></div>
-    <div class="økt"><div><div class="tittel">Helg: fredet</div><div class="detalj">Vin og kos med besøk er en del av planen. Eneste grep: spis vanlig middag først, og tilbake til rotasjonen mandag – «aldri to dager på rad».</div></div></div>
+  <!-- Ukemeny-mal (nå redigerbar) -->
+  <div class="kort">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2 style="margin:0">🍽️ Ukemeny-mal</h2>
+      <button class="sekundær" id="kosthold-rediger-knapp" onclick="toggleKostholdRediger()">✏️ Rediger</button>
+    </div>
+    <p class="muted" style="margin:10px 0">Dette er en mal, ikke en tvangstrøye. Bytt fritt mellom alternativene – poenget er at du aldri må «finne på» et måltid. Trykk <b>Rediger</b> for å endre, legge til eller slette måltider.</p>
+    <div id="kosthold-plan"></div>
   </div>
 
   <div class="kort">
@@ -265,6 +271,6 @@
   <button data-fane="chat"><span class="ikon">💬</span>Chat</button>
 </nav>
 
-<script src="app.js?v=20260726"></script>
+<script src="app.js?v=20260727"></script>
 </body>
 </html>

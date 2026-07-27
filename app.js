@@ -5,9 +5,14 @@ const std = {
   økter: {},        // øktId -> true
   vaner: {},        // 'YYYY-MM-DD' -> {v0..v4: true}
   energi: {},       // 'YYYY-MM-DD' -> 1..5
-  vekter: []        // [{d:'YYYY-MM-DD', kg}]
+  vekter: [],       // [{d:'YYYY-MM-DD', kg}]
+  kosthold: null,   // null = bruk standard-malen; ellers redigert kopi (array av seksjoner)
+  matlogg: {},      // 'YYYY-MM-DD' -> [{id, tid:'HH:MM', navn, ikon}]
+  matfavoritter: [] // [{id, navn, ikon}] – egendefinerte hurtigknapper
 };
 const klon = o => JSON.parse(JSON.stringify(o));
+function nyId(){ return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 let data = last();
 function last(){
   try { const r = localStorage.getItem(NØKKEL); if(r){ const p = JSON.parse(r); return {...klon(std), ...p, settings:{...std.settings, ...(p.settings||{})}}; } } catch(e){}
@@ -54,6 +59,31 @@ const PLAN = [
     {id:'u6a', t:'Kort og lett (~25 min)', d:'3 × (3 min jogg / 2 min gange). Bare for å holde kroppen våken.'},
     {id:'u6b', t:'Superlett tur (20 min)', d:'Rolig gange/lett jogg 2–3 dager før løpet. Deretter: hvile!'},
     {id:'u6c', t:'🏁 JENTEMILA 10 km! (5. sept)', d:'Strategien fra uke 5 hele veien – ikke dropp gåpausene i starten! Kos deg med venninnene. Målgang = ny livsstil markert.'}
+  ]}
+];
+
+/* Standard kostholdsplan – brukes til den er redigert (da kopieres den til data.kosthold). */
+const KOSTHOLD_STD = [
+  { id:'frokost', tittel:'Frokost (velg én, samme hver dag er helt fint)', måltider:[
+    {id:'f-a', t:'A: Skyr-bolle', d:'Skyr/kvarg (300 g) + bær (frosne er billigst) + neve glutenfri granola eller nøtter.'},
+    {id:'f-b', t:'B: Egg + knekkebrød', d:'2 egg (kokt/stekt) + 2 glutenfrie knekkebrød m/ ost eller kaviar + ½ paprika/agurk.'},
+    {id:'f-c', t:'C: Havregrøt (glutenfri havre)', d:'Glutenfri havregryn kokt i melk + skje peanøttsmør + banan/bær.'}
+  ]},
+  { id:'lunsj', tittel:'Lunsj (velg én)', måltider:[
+    {id:'l-a', t:'A: Restemiddag', d:'Lag alltid 1–2 porsjoner ekstra middag. Null innsats, perfekt lunsj.'},
+    {id:'l-b', t:'B: Salat-i-boks (søndagsprep)', d:'3 bokser på søndag: kylling/laks/egg + salat + tomat + mais + litt fetaost. Holder til onsdag.'},
+    {id:'l-c', t:'C: Nødløsning', d:'Glutenfritt knekkebrød m/ cottage cheese eller makrell i tomat + frukt. 2 minutter.'}
+  ]},
+  { id:'middag', tittel:'Middag – roter på 5 maler (15–20 min)', måltider:[
+    {id:'m-1', t:'1: Kylling + frosne grønnsaker + ris', d:'Strimlet kylling i panna, wokgrønnsaker fra frysen, ferdigris. Tamari/glutenfri soyasaus.'},
+    {id:'m-2', t:'2: Laks/torsk i ovn + potet + brokkoli', d:'Alt i ovnen på 200° i 20 min mens dere gjør noe annet.'},
+    {id:'m-3', t:'3: Kjøttdeigform', d:'Kjøttdeig + hakkede tomater + bønner + taco-krydder (sjekk glutenfri). Server m/ ris eller i glutenfri wrap. Tvillingvennlig.'},
+    {id:'m-4', t:'4: Omelett/eggewrap', d:'3 egg + skinke + ost + grønnsaker. Middag på 10 min de slitne dagene.'},
+    {id:'m-5', t:'5: Glutenfri pasta + kylling/reker', d:'Pasta + protein + crème fraîche lett + spinat. Barnas favoritt og din.'}
+  ]},
+  { id:'kos', tittel:'Kos (planlagt, ikke tilfeldig)', måltider:[
+    {id:'k-1', t:'Hverdag: én bevisst porsjon', d:'F.eks. 2–4 sjokoladebiter etter middag, ved bordet – ikke ved PC-en. Skriv den inn som en del av dagen, så forsvinner «snik-følelsen».'},
+    {id:'k-2', t:'Helg: fredet', d:'Vin og kos med besøk er en del av planen. Eneste grep: spis vanlig middag først, og tilbake til rotasjonen mandag – «aldri to dager på rad».'}
   ]}
 ];
 
@@ -284,6 +314,12 @@ function byggSammendrag(){
     linjer.push(`Energi i dag: ${merk[sisteE-1]} (${sisteE}/5). Snitt siste ${energiDager.length} dager: ${snitt.toFixed(1)}/5.`);
   }
 
+  // Dagens matlogg (kun til støtte – ikke kalori-fokus)
+  const ml = data.matlogg[iDag()] || [];
+  if(ml.length){
+    linjer.push(`Matlogg i dag (${ml.length}): ${ml.map(m=>m.navn).slice(0,8).join(', ')}. Bruk dette bare som støtte og til å heie – aldri til kalori-fokus eller kritikk.`);
+  }
+
   // Vekttrend
   const sv = [...data.vekter].sort((a,b)=>a.d.localeCompare(b.d));
   if(sv.length){
@@ -403,7 +439,241 @@ function initChat(){
   });
 }
 
+/* ===================== KOSTHOLDSPLAN (redigerbar) ===================== */
+let kostholdRediger = false;
+function hentKosthold(){ return data.kosthold || KOSTHOLD_STD; }
+function materialiserKosthold(){ if(!data.kosthold) data.kosthold = klon(KOSTHOLD_STD); return data.kosthold; }
+
+function toggleKostholdRediger(){
+  kostholdRediger = !kostholdRediger;
+  const b = document.getElementById('kosthold-rediger-knapp');
+  if(b) b.textContent = kostholdRediger ? '✓ Ferdig' : '✏️ Rediger';
+  renderKosthold();
+}
+function renderKosthold(){
+  const el = document.getElementById('kosthold-plan');
+  if(!el) return;
+  const plan = hentKosthold();
+  el.innerHTML = '';
+  plan.forEach((seksjon, si)=>{
+    if(kostholdRediger){
+      const hode = document.createElement('div'); hode.className = 'kh-seksjon-hode';
+      const ti = document.createElement('input'); ti.type='text'; ti.className='kh-seksjon-tittel'; ti.value = seksjon.tittel;
+      ti.onchange = ()=>{ materialiserKosthold()[si].tittel = ti.value.trim() || seksjon.tittel; lagre(); };
+      const del = document.createElement('button'); del.className='slett'; del.textContent='✕ seksjon';
+      del.onclick = ()=>{ if(confirm('Slette hele «'+seksjon.tittel+'»?')){ materialiserKosthold().splice(si,1); lagre(); renderKosthold(); } };
+      hode.append(ti, del); el.appendChild(hode);
+    } else {
+      const h = document.createElement('h3'); h.textContent = seksjon.tittel; el.appendChild(h);
+    }
+    seksjon.måltider.forEach((m, mi)=> el.appendChild(måltidEl(si, mi, m)));
+    if(kostholdRediger){
+      const add = document.createElement('button'); add.className='sekundær kh-legg'; add.textContent='＋ Legg til måltid';
+      add.onclick = ()=>{ materialiserKosthold()[si].måltider.push({id:nyId(), t:'Nytt måltid', d:''}); lagre(); renderKosthold(); };
+      el.appendChild(add);
+    }
+  });
+  if(kostholdRediger){
+    const addS = document.createElement('button'); addS.className='sekundær kh-legg'; addS.textContent='＋ Legg til seksjon';
+    addS.onclick = ()=>{ materialiserKosthold().push({id:nyId(), tittel:'Ny seksjon', måltider:[]}); lagre(); renderKosthold(); };
+    el.appendChild(addS);
+    if(data.kosthold){
+      const reset = document.createElement('button'); reset.className='sekundær kh-legg'; reset.textContent='↺ Tilbakestill til standard';
+      reset.onclick = ()=>{ if(confirm('Tilbakestille kostholdsplanen til den opprinnelige malen? Dine endringer forsvinner.')){ data.kosthold = null; lagre(); renderKosthold(); } };
+      el.appendChild(reset);
+    }
+  }
+}
+function måltidEl(si, mi, m){
+  if(!kostholdRediger){
+    const div = document.createElement('div'); div.className='økt';
+    const tx = document.createElement('div');
+    tx.innerHTML = `<div class="tittel">${esc(m.t)}</div>` + (m.d ? `<div class="detalj">${esc(m.d)}</div>` : '');
+    div.append(tx);
+    return div;
+  }
+  const div = document.createElement('div'); div.className='økt kh-rediger';
+  const wrap = document.createElement('div'); wrap.style.flex='1'; wrap.style.minWidth='0';
+  const ti = document.createElement('input'); ti.type='text'; ti.className='kh-inp-tittel'; ti.placeholder='Tittel'; ti.value = m.t;
+  ti.onchange = ()=>{ materialiserKosthold()[si].måltider[mi].t = ti.value.trim(); lagre(); };
+  const de = document.createElement('textarea'); de.className='kh-inp-detalj'; de.rows=2; de.placeholder='Detaljer (valgfritt)'; de.value = m.d || '';
+  de.onchange = ()=>{ materialiserKosthold()[si].måltider[mi].d = de.value.trim(); lagre(); };
+  wrap.append(ti, de);
+  const del = document.createElement('button'); del.className='slett'; del.textContent='✕';
+  del.onclick = ()=>{ materialiserKosthold()[si].måltider.splice(mi,1); lagre(); renderKosthold(); };
+  div.append(wrap, del);
+  return div;
+}
+
+/* ===================== MATLOGG ===================== */
+/* Enkel, støttende logging – INGEN kaloritelling (bevisst valg for Ingus).
+   Knapp/tekst-logging virker helt uten nett. Foto/AI-tolking går via kh-api-workeren. */
+const HURTIGLOGG = [
+  {navn:'Lite måltid', ikon:'🥗'},
+  {navn:'Middels måltid', ikon:'🍽️'},
+  {navn:'Stort måltid', ikon:'🍲'},
+  {navn:'Snack', ikon:'🍎'},
+  {navn:'Drikke', ikon:'🥤'}
+];
+const MATLOGG_URL = KH_API_BASE + '/matlogg';   // ⚠️ MANGLER i kh-api-workeren – se rapport
+let favRediger = false;
+let matForslag = [];
+
+function klokke(){ return new Date().toTimeString().slice(0,5); }
+function loggMat(navn, ikon){
+  navn = (navn||'').trim(); if(!navn) return;
+  const d = iDag();
+  if(!data.matlogg[d]) data.matlogg[d] = [];
+  data.matlogg[d].push({id:nyId(), tid:klokke(), navn, ikon:ikon||'🍽️'});
+  lagre(); renderMatlogg();
+}
+function slettMatlogg(id){
+  const d = iDag(); if(!data.matlogg[d]) return;
+  data.matlogg[d] = data.matlogg[d].filter(x=>x.id!==id);
+  lagre(); renderMatlogg();
+}
+function flashKnapp(b){ b.classList.add('logget'); setTimeout(()=>b.classList.remove('logget'), 700); }
+
+function renderHurtig(){
+  const el = document.getElementById('hurtig-knapper'); if(!el) return;
+  el.innerHTML = '';
+  HURTIGLOGG.forEach(k=>{
+    const b = document.createElement('button'); b.className='logg-knapp';
+    b.innerHTML = `<span class="lk-ikon">${k.ikon}</span>${k.navn}`;
+    b.onclick = ()=>{ loggMat(k.navn, k.ikon); flashKnapp(b); };
+    el.appendChild(b);
+  });
+}
+function renderFavoritter(){
+  const el = document.getElementById('fav-knapper'); if(!el) return;
+  el.innerHTML = '';
+  (data.matfavoritter||[]).forEach((f,i)=>{
+    const b = document.createElement('button'); b.className='logg-knapp fav';
+    if(favRediger){
+      b.innerHTML = `<span class="lk-ikon">${f.ikon||'⭐'}</span>${esc(f.navn)} <span class="fav-x">✕</span>`;
+      b.onclick = ()=>{ data.matfavoritter.splice(i,1); lagre(); renderFavoritter(); };
+    } else {
+      b.innerHTML = `<span class="lk-ikon">${f.ikon||'⭐'}</span>${esc(f.navn)}`;
+      b.onclick = ()=>{ loggMat(f.navn, f.ikon||'⭐'); flashKnapp(b); };
+    }
+    el.appendChild(b);
+  });
+  const endre = document.getElementById('fav-endre');
+  if(endre) endre.style.display = (data.matfavoritter||[]).length ? 'inline-block' : 'none';
+}
+function leggFavoritt(){
+  const navn = prompt('Navn på favoritt-knapp (f.eks. «Skyr-bolle»):');
+  if(!navn || !navn.trim()) return;
+  const ikon = (prompt('Emoji (valgfritt):', '⭐') || '⭐').trim().slice(0,4);
+  if(!data.matfavoritter) data.matfavoritter = [];
+  data.matfavoritter.push({id:nyId(), navn:navn.trim().slice(0,40), ikon:ikon||'⭐'});
+  lagre(); renderFavoritter();
+}
+function toggleFavRediger(){
+  favRediger = !favRediger;
+  const b = document.getElementById('fav-endre'); if(b) b.textContent = favRediger ? '✓ Ferdig' : '✏️ Endre knapper';
+  renderFavoritter();
+}
+function renderMatlogg(){
+  const el = document.getElementById('matlogg-liste'); if(!el) return;
+  const liste = data.matlogg[iDag()] || [];
+  if(!liste.length){ el.innerHTML = '<p class="muted">Ingenting logget i dag ennå. Logging er helt frivillig – gjør det bare hvis det hjelper deg å se dagen. 🌿</p>'; return; }
+  el.innerHTML = '';
+  liste.forEach(m=>{
+    const r = document.createElement('div'); r.className='rad-l';
+    r.innerHTML = `<span>${m.ikon||'🍽️'} ${esc(m.navn)}</span><span><span class="muted">${m.tid}</span> <button class="slett" onclick="slettMatlogg('${m.id}')">✕</button></span>`;
+    el.appendChild(r);
+  });
+}
+
+/* --- AI-tekst / foto-logging via kh-api-workeren --- */
+function visMatTekst(){
+  const p = document.getElementById('mat-ai-panel'); if(!p) return;
+  p.innerHTML = `<div class="mat-ai-boks">
+    <textarea id="mat-ai-tekst" rows="2" placeholder="Skriv hva du spiste, f.eks. «to brødskiver med brunost og et glass melk»"></textarea>
+    <div class="rad" style="margin-top:8px">
+      <button class="primær" id="mat-ai-send" onclick="sendMatTekst()">🤖 Tolk og logg</button>
+      <button class="sekundær" onclick="lukkMatPanel()">Avbryt</button>
+    </div>
+    <p class="muted" style="margin-top:6px">Tolkes trygt via Christians server. Ingen kaloritelling – bare en enkel liste over det du spiste.</p>
+  </div>`;
+  const t = document.getElementById('mat-ai-tekst'); if(t) t.focus();
+}
+function lukkMatPanel(){ const p = document.getElementById('mat-ai-panel'); if(p) p.innerHTML=''; matForslag=[]; }
+
+async function sendMatTekst(){
+  const t = document.getElementById('mat-ai-tekst');
+  const knapp = document.getElementById('mat-ai-send');
+  const tekst = ((t && t.value) || '').trim();
+  if(!tekst){ if(t) t.focus(); return; }
+  if(knapp){ knapp.disabled = true; knapp.textContent = '🤔 Tolker…'; }
+  try{
+    const res = await fetch(MATLOGG_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ mode:'tekst', tekst }) });
+    if(!res.ok) throw new Error('Server svarte ' + res.status);
+    const j = await res.json();
+    const poster = (j.poster||[]).map(p=>({navn:String(p.navn||'').slice(0,60)})).filter(p=>p.navn);
+    if(!poster.length) throw new Error('Fant ingen måltider – prøv å beskrive litt mer.');
+    visMatForslag(poster, j.kommentar);
+  }catch(err){
+    if(knapp){ knapp.disabled = false; knapp.textContent = '🤖 Tolk og logg'; }
+    visMatFeil(err);
+  }
+}
+function matBildeSkaler(f){ return new Promise((ok,feil)=>{
+  const img = new Image();
+  img.onload = ()=>{ const maks=1024, sk=Math.min(1, maks/Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width*sk); c.height = Math.round(img.height*sk);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    ok(c.toDataURL('image/jpeg', 0.8).split(',')[1]);
+  };
+  img.onerror = ()=>feil(new Error('Klarte ikke lese bildet'));
+  img.src = URL.createObjectURL(f);
+});}
+async function analyserMatBilde(ev){
+  const f = ev.target.files[0]; ev.target.value=''; if(!f) return;
+  const p = document.getElementById('mat-ai-panel'); if(!p) return;
+  p.innerHTML = '<div class="mat-ai-boks" style="text-align:center"><div style="font-size:1.8rem">🤖</div><p class="muted">Ser på bildet…</p></div>';
+  try{
+    const bilde = await matBildeSkaler(f);
+    const res = await fetch(MATLOGG_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ mode:'foto', bilde, media_type:'image/jpeg' }) });
+    if(!res.ok) throw new Error('Server svarte ' + res.status);
+    const j = await res.json();
+    const poster = (j.poster||[]).map(p=>({navn:String(p.navn||'').slice(0,60)})).filter(p=>p.navn);
+    if(!poster.length) throw new Error('Fant ingen mat på bildet – prøv et tydeligere bilde.');
+    visMatForslag(poster, j.kommentar);
+  }catch(err){ visMatFeil(err); }
+}
+function visMatForslag(poster, kommentar){
+  matForslag = poster;
+  const p = document.getElementById('mat-ai-panel'); if(!p) return;
+  let h = '<div class="mat-ai-boks"><div style="font-weight:600;margin-bottom:6px">🤖 Se over før du lagrer</div>';
+  if(kommentar) h += `<p class="muted" style="margin-bottom:8px">${esc(kommentar)}</p>`;
+  h += '<div id="mat-forslag-rader">' + poster.map((p,i)=>
+    `<div class="mat-forslag-rad"><input type="text" id="mf-${i}" value="${esc(p.navn).replace(/"/g,'&quot;')}"><button class="slett" onclick="fjernMatForslag(${i})">✕</button></div>`
+  ).join('') + '</div>';
+  h += '<div class="rad" style="margin-top:8px"><button class="primær" onclick="lagreMatForslag()">Lagre i loggen</button><button class="sekundær" onclick="lukkMatPanel()">Avbryt</button></div></div>';
+  p.innerHTML = h;
+}
+function lesMatForslag(){
+  return matForslag.map((p,i)=>{ const el = document.getElementById('mf-'+i); return el ? {navn: el.value.trim().slice(0,60)} : null; }).filter(x=>x && x.navn);
+}
+function fjernMatForslag(i){ const r = lesMatForslag(); r.splice(i,1); if(!r.length){ lukkMatPanel(); return; } visMatForslag(r); }
+function lagreMatForslag(){
+  const poster = lesMatForslag(); if(!poster.length){ lukkMatPanel(); return; }
+  poster.forEach(p=> loggMat(p.navn, '🍽️'));
+  lukkMatPanel();
+}
+function visMatFeil(err){
+  const p = document.getElementById('mat-ai-panel'); if(!p) return;
+  const melding = (err && err.message && /Fant ingen/.test(err.message))
+    ? err.message
+    : 'Får ikke tak i mat-tolkeren akkurat nå. Du kan logge med knappene over i mellomtiden. 🌿';
+  p.innerHTML = `<div class="mat-ai-boks"><div class="chat-feil" style="margin:0">${esc(melding)}</div><div class="rad" style="margin-top:8px"><button class="sekundær" onclick="lukkMatPanel()">Lukk</button></div></div>`;
+}
+
+function renderMat(){ renderKosthold(); renderHurtig(); renderFavoritter(); renderMatlogg(); }
+
 /* ===================== INIT ===================== */
-function renderAlt(){ nedtelling(); renderPlan(); renderDagens(); renderVaner(); renderEnergi(); renderStats(); renderVekt(); fyllInnstillinger(); }
+function renderAlt(){ nedtelling(); renderPlan(); renderDagens(); renderVaner(); renderEnergi(); renderStats(); renderVekt(); renderMat(); fyllInnstillinger(); }
 renderAlt();
 initChat();

@@ -86,3 +86,22 @@ label.felt{font-size:.75rem;color:var(--grå);display:block;margin-bottom:3px}
 .chat-inn textarea:focus{outline:none;border-color:var(--grønn-mid)}
 .chat-send{flex-shrink:0;width:44px;height:44px;border-radius:50%;background:var(--grønn);color:#fff;border:none;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .chat-send:disabled{background:var(--grønn-mid);opacity:.6;cursor:default}
+
+/* ===================== MAT: logging + redigerbar plan ===================== */
+.logg-knapper{display:flex;flex-wrap:wrap;gap:8px}
+.logg-knapp{flex:1 1 28%;min-width:92px;background:var(--grønn-lys);color:var(--grønn);border:1px solid var(--grønn-mid);border-radius:12px;padding:12px 8px;font-size:.8rem;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.2;text-align:center;transition:transform .1s,background .2s,color .2s}
+.logg-knapp .lk-ikon{font-size:1.45rem}
+.logg-knapp:active{transform:scale(.96)}
+.logg-knapp.logget{background:var(--grønn);color:#fff;border-color:var(--grønn)}
+.logg-knapp.fav{background:#fff}
+.fav-x{color:var(--rød);font-weight:700;margin-left:2px}
+.mat-ai-boks{margin-top:12px;border:1px solid var(--linje);border-radius:12px;padding:12px;background:#fbfbf9}
+.mat-ai-boks textarea{width:100%;border:1px solid var(--linje);border-radius:10px;padding:10px;font-size:.95rem;font-family:inherit;resize:vertical}
+.mat-forslag-rad{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.mat-forslag-rad input{flex:1;width:auto}
+.kh-seksjon-hode{display:flex;gap:8px;align-items:center;margin:14px 0 6px}
+.kh-seksjon-tittel{flex:1;width:auto;font-weight:600;font-size:.85rem}
+.økt.kh-rediger{flex-direction:row;align-items:flex-start}
+.kh-inp-tittel{width:100%;margin-bottom:6px;font-weight:600}
+.kh-inp-detalj{width:100%;border:1px solid var(--linje);border-radius:8px;padding:8px 10px;font-size:.82rem;font-family:inherit;resize:vertical}
+.kh-legg{margin:4px 6px 4px 0}

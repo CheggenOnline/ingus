@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2d6a4f">
 <title>Ingeborgs plan – Jentemila & ny livsstil</title>
-<link rel="stylesheet" href="style.css?v=20260727">
+<link rel="stylesheet" href="style.css?v=20260728">
 </head>
 <body>
 
@@ -76,7 +76,9 @@
       <button class="sekundær" id="fav-endre" style="display:none" onclick="toggleFavRediger()">✏️ Endre knapper</button>
       <button class="sekundær" onclick="visMatTekst()">🤖 Beskriv med ord</button>
       <button class="sekundær" onclick="document.getElementById('mat-foto-inn').click()">📷 Ta bilde</button>
+      <button class="sekundær" onclick="document.getElementById('mat-bibliotek-inn').click()">🖼️ Fra bildebibliotek</button>
       <input type="file" id="mat-foto-inn" accept="image/*" capture="environment" style="display:none" onchange="analyserMatBilde(event)">
+      <input type="file" id="mat-bibliotek-inn" accept="image/*" style="display:none" onchange="analyserMatBilde(event)">
     </div>
     <div id="mat-ai-panel"></div>
   </div>
@@ -271,6 +273,6 @@
   <button data-fane="chat"><span class="ikon">💬</span>Chat</button>
 </nav>
 
-<script src="app.js?v=20260727"></script>
+<script src="app.js?v=20260728"></script>
 </body>
 </html>

@@ -191,6 +191,12 @@ function leggTilVekt(){
   renderVekt(); renderStats();
 }
 function slettVekt(d){ data.vekter = data.vekter.filter(v=>v.d!==d); lagre(); renderVekt(); renderStats(); }
+/* Startvekt-anker = første LOGGFØRTE veiing (fallback: profil-startvekt før noe er logget).
+   Slik måles fremgang fra Ingeborgs faktiske startstrek, ikke et profiltall satt ved oppsett. */
+function startAnker(s, sv){ return sv.length ? sv[0].kg : s.startWeight; }
+/* EMA-utjevnet "nå" (alpha 0.5 ≈ ca. 3-punkts glatting) så en fersk enkeltoppgang eller
+   -nedgang ikke gjør nedgangen kunstig lav/høy. Trenden teller, ikke enkeltmålinger. */
+function emaNaa(s, sv){ if(!sv.length) return s.startWeight; const a=0.5; let e=sv[0].kg; for(let i=1;i<sv.length;i++){ e=a*sv[i].kg+(1-a)*e; } return e; }
 function renderVekt(){
   const s = data.settings;
   const sv = [...data.vekter].sort((a,b)=>a.d.localeCompare(b.d));
@@ -205,7 +211,7 @@ function renderVekt(){
   // graf
   const svg = document.getElementById('vekt-graf');
   const pts = sv.length ? sv : [{d:iDag(), kg:s.startWeight}];
-  const alle = [...pts.map(p=>p.kg), s.goalWeight, s.startWeight];
+  const alle = [...pts.map(p=>p.kg), s.goalWeight, startAnker(s, sv)];
   const min = Math.min(...alle)-1, max = Math.max(...alle)+1;
   const X = i => pts.length>1 ? 20 + i*(560/(pts.length-1)) : 300;
   const Y = kg => 165 - ((kg-min)/(max-min))*150;
@@ -216,10 +222,11 @@ function renderVekt(){
   }
   pts.forEach((p,i)=>{ h += `<circle cx="${X(i)}" cy="${Y(p.kg)}" r="4" fill="#2d6a4f"/>`; });
   svg.innerHTML = h;
-  // fremdrift
-  const siste = sv.length ? sv[sv.length-1].kg : s.startWeight;
-  const total = s.startWeight - s.goalWeight;
-  const nedgang = s.startWeight - siste;
+  // fremdrift — mål fra faktisk startstrek (første loggførte veiing), utjevnet "nå" for trenden
+  const start = startAnker(s, sv);
+  const naa = emaNaa(s, sv);
+  const total = start - s.goalWeight;
+  const nedgang = start - naa;
   const pct = total>0 ? Math.max(0, Math.min(100, (nedgang/total)*100)) : 0;
   document.getElementById('vekt-bar').style.width = pct+'%';
   document.getElementById('vekt-mål-tekst').textContent =
@@ -324,14 +331,16 @@ function byggSammendrag(){
   const sv = [...data.vekter].sort((a,b)=>a.d.localeCompare(b.d));
   if(sv.length){
     const siste = sv[sv.length-1].kg;
-    const nedgang = s.startWeight - siste;
+    const start = startAnker(s, sv);
+    const naa = emaNaa(s, sv);
+    const nedgang = start - naa;
     let trend = '';
     if(sv.length>=2){
       const forrige = sv[sv.length-2];
       const diff = siste - forrige.kg;
       trend = Math.abs(diff)<0.05 ? ' (stabil siden forrige veiing)' : diff<0 ? ` (${Math.abs(diff).toFixed(1)} kg ned siden forrige veiing)` : ` (${diff.toFixed(1)} kg opp siden forrige veiing)`;
     }
-    linjer.push(`Vekt: nå ${siste.toFixed(1)} kg, start ${s.startWeight} kg, trivselsmål ${s.goalWeight} kg. ${nedgang>=0?nedgang.toFixed(1)+' kg ned totalt':Math.abs(nedgang).toFixed(1)+' kg opp totalt'}${trend}.`);
+    linjer.push(`Vekt: nå ${siste.toFixed(1)} kg (utjevnet trend ${naa.toFixed(1)} kg), start ${start.toFixed(1)} kg, trivselsmål ${s.goalWeight} kg. ${nedgang>=0?nedgang.toFixed(1)+' kg ned totalt (trend)':Math.abs(nedgang).toFixed(1)+' kg opp totalt (trend)'}${trend}.`);
   } else {
     linjer.push(`Ingen vektmåling registrert ennå. Start ${s.startWeight} kg, mål ${s.goalWeight} kg.`);
   }
